@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -80,6 +81,7 @@ export function SimpleTransactionForm({
   initial,
   date: controlledDate,
   onDateChange,
+  typeSwitcher,
 }: {
   type: SimpleTransactionType;
   transactionId?: number;
@@ -97,6 +99,7 @@ export function SimpleTransactionForm({
    * for uncontrolled use (e.g. the edit page, which never switches type). */
   date?: string;
   onDateChange?: (date: string) => void;
+  typeSwitcher?: ReactNode;
 }) {
   const router = useRouter();
   const config = SIMPLE_TYPE_CONFIG[type];
@@ -172,6 +175,7 @@ export function SimpleTransactionForm({
       <ErrorBanner message={error} />
 
       <Card className="p-4 sm:p-5">
+        {typeSwitcher && <div className="mb-4 border-b border-neutral-100 pb-4">{typeSwitcher}</div>}
         <div
           className="flex flex-col gap-3"
           onKeyDown={(e) => handleEnterToAdvance(e, () => (isEdit ? setConfirmOpen(true) : submit()))}

@@ -8,6 +8,7 @@ import type { Ledger, TransactionWithEntries } from "@/lib/types";
 import { getReturnTo } from "@/lib/returnTo";
 import { SimpleTransactionForm, type SimpleTransactionType } from "@/components/SimpleTransactionForm";
 import { JournalForm } from "@/components/JournalForm";
+import { TransactionTypeSwitcher } from "@/components/TransactionTypeSwitcher";
 import { Button, ErrorBanner } from "@/components/ui";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -20,6 +21,10 @@ export default function EditTransactionPage() {
 
   const [txn, setTxn] = useState<TransactionWithEntries | null>(null);
   const [ledgers, setLedgers] = useState<Map<number, Ledger>>(new Map());
+  const [selectedType, setSelectedType] = useState<{
+    transactionId: number;
+    type: SimpleTransactionType;
+  } | null>(null);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -66,7 +71,10 @@ export default function EditTransactionPage() {
       />
     );
   } else if (SIMPLE_TYPES.includes(txn.type as SimpleTransactionType)) {
-    const type = txn.type as SimpleTransactionType;
+    const type =
+      selectedType?.transactionId === txn.id
+        ? selectedType.type
+        : (txn.type as SimpleTransactionType);
     const creditEntry = txn.entries.find((e) => e.credit > 0);
     const debitEntry = txn.entries.find((e) => e.debit > 0);
     const creditLedger = creditEntry ? ledgers.get(creditEntry.ledger_id) : undefined;
@@ -77,8 +85,21 @@ export default function EditTransactionPage() {
     } else {
       form = (
         <SimpleTransactionForm
+          key={txn.id}
           type={type}
           transactionId={txn.id}
+          typeSwitcher={
+            <TransactionTypeSwitcher
+              current={type}
+              onChange={(nextType) =>
+                setSelectedType({
+                  transactionId: txn.id,
+                  type: nextType as SimpleTransactionType,
+                })
+              }
+              includeJournal={false}
+            />
+          }
           initial={{
             date: txn.txn_date,
             narration,

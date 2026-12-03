@@ -14,6 +14,20 @@ import type {
 
 class ApiError extends Error {}
 
+const HEALTH_URL = "https://bahikhata-5wx1.onrender.com/health";
+
+export async function pingBackend(): Promise<void> {
+  try {
+    await fetch(HEALTH_URL, {
+      method: "GET",
+      mode: "no-cors",
+      cache: "no-store",
+    });
+  } catch (error) {
+    console.warn("Backend health ping failed; continuing with auth check.", error);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,

@@ -19,6 +19,7 @@ import { getDefaultDateRange } from "@/lib/dateRange";
 import { Badge, Button, Card, ErrorBanner, Field, Money, MoneyDrCr, PageTitle, Select, TextInput } from "@/components/ui";
 import { LedgerPicker } from "@/components/LedgerPicker";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { MonthlyLedgerChart } from "@/components/LedgerCharts";
 
 function LedgerDetailContent() {
   const params = useParams<{ id: string }>();
@@ -235,6 +236,12 @@ function LedgerDetailContent() {
 
         {statement ? (
           <div className="flex flex-col">
+            <MonthlyLedgerChart
+              ledgerId={id}
+              from={from}
+              to={to}
+              transactionDates={statement.entries.map((entry) => entry.date)}
+            />
             <div className="flex justify-between rounded-lg bg-neutral-50 px-3 py-2.5 text-sm font-medium text-neutral-500">
               <span>Opening Balance</span>
               <MoneyDrCr value={statement.opening_balance} />

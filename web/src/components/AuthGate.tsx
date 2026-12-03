@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getMe } from "@/lib/api";
+import { getMe, pingBackend } from "@/lib/api";
 
 function isPublicPath(pathname: string | null) {
   return pathname === "/login";
@@ -17,19 +17,28 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [readyPath, setReadyPath] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    getMe()
-      .then((res) => {
+    async function checkPage() {
+      await pingBackend();
+      if (!active) return;
+
+      try {
+        const res = await getMe();
         if (!active) return;
         setAuthenticated(res.authenticated);
-      })
-      .catch(() => {
+      } catch {
         if (!active) return;
         setAuthenticated(false);
-      });
+      }
+
+      setReadyPath(pathname);
+    }
+
+    checkPage();
 
     return () => {
       active = false;
@@ -48,6 +57,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       router.replace("/login");
     }
   }, [authenticated, pathname, router]);
+
+  if (readyPath !== pathname) {
+    return null;
+  }
 
   if (!isPublicPath(pathname) && authenticated !== true) {
     return null;

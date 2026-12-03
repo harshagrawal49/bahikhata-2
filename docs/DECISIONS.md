@@ -244,6 +244,16 @@ actually does.
       been written — waiting on the first 3 test files before building
       it, per the user's stated plan.
 
+21. **Changing a simple transaction's type while editing:** Editing may
+    switch among Payment, Receipt, Discount, and Income. The form keeps the
+    original date, narration, amount, and debit/credit ledger entries
+    populated; the selected type changes the corresponding labels and saved
+    transaction type while preserving those same debit/credit postings.
+    Switching is local to the edit form and does not write to the database
+    until the user confirms Save. Journal remains outside this switcher:
+    converting its variable number of manually entered lines into a simple
+    two-ledger transaction has no defined mapping.
+
 ## Explicit non-requirements (deliberately out of scope for MVP)
 
 - Ledger deactivation (general case — only merge produces an inactive state).

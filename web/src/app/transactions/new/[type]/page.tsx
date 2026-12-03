@@ -13,29 +13,41 @@ const SIMPLE_TYPES: SimpleTransactionType[] = ["payment", "receipt", "discount",
 export default function NewTransactionPage() {
   const params = useParams<{ type: string }>();
   const type = params.type;
+  const [selectedType, setSelectedType] = useState<AnyTransactionType>(
+    type as AnyTransactionType
+  );
   // Defaults to whatever date was used for the last transaction actually
   // saved (docs/DECISIONS.md-adjacent UX: a fresh entry continues from
   // where the last one left off, same as a paper daybook) — falls back to
   // today if nothing's been saved yet.
   const [date, setDate] = useState(getLastTransactionDate);
 
-  const isJournal = type === "journal";
-  const isSimple = SIMPLE_TYPES.includes(type as SimpleTransactionType);
+  const isJournal = selectedType === "journal";
+  const isSimple = SIMPLE_TYPES.includes(selectedType as SimpleTransactionType);
   if (!isJournal && !isSimple) {
     notFound();
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <TransactionTypeSwitcher current={type as AnyTransactionType} />
+    <div className="flex flex-col">
       {isJournal ? (
-        <JournalForm key={type} date={date} onDateChange={setDate} />
-      ) : (
-        <SimpleTransactionForm
-          key={type}
-          type={type as SimpleTransactionType}
+        <JournalForm
+          key={selectedType}
           date={date}
           onDateChange={setDate}
+          typeSwitcher={
+            <TransactionTypeSwitcher current={selectedType} onChange={setSelectedType} />
+          }
+        />
+      ) : (
+        <SimpleTransactionForm
+          key={selectedType}
+          type={selectedType as SimpleTransactionType}
+          date={date}
+          onDateChange={setDate}
+          typeSwitcher={
+            <TransactionTypeSwitcher current={selectedType} onChange={setSelectedType} />
+          }
         />
       )}
     </div>

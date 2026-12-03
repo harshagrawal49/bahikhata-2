@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { CheckCircle2, Plus, ScrollText, X, XCircle } from "lucide-react";
 import { createTransaction, updateTransaction } from "@/lib/api";
 import { setLastTransactionDate, setLastTransactionType } from "@/lib/lastTransactionType";
@@ -31,6 +32,7 @@ export function JournalForm({
   initial,
   date: controlledDate,
   onDateChange,
+  typeSwitcher,
 }: {
   transactionId?: number;
   initial?: { date: string; narration: string; lines: JournalLine[] };
@@ -38,6 +40,7 @@ export function JournalForm({
    * intact across a type switch. */
   date?: string;
   onDateChange?: (date: string) => void;
+  typeSwitcher?: ReactNode;
 }) {
   const router = useRouter();
   const isEdit = transactionId !== undefined;
@@ -130,6 +133,7 @@ export function JournalForm({
       <ErrorBanner message={error} />
 
       <Card className="p-4 sm:p-5">
+        {typeSwitcher && <div className="mb-4 border-b border-neutral-100 pb-4">{typeSwitcher}</div>}
         <div
           className="flex flex-col gap-3"
           onKeyDown={(e) => handleEnterToAdvance(e, () => (isEdit ? setConfirmOpen(true) : submit()))}

@@ -186,12 +186,14 @@ New migration files must be named `NNNN_description.up.sql` /
   - **Transaction type can be switched mid-creation** via
     `TransactionTypeSwitcher` (a pill row rendered above the form on
     `/transactions/new/[type]`) — for when the wrong type was picked from
-    the sidebar dropdown. Switching re-routes to the other type's URL and
-    remounts the form (`key={type}`), which **intentionally resets all
-    entered fields** rather than trying to map them across types — e.g.
-    Journal has no single "amount" field, so there's no sensible mapping
-    from a half-filled Payment. Only offered on create, not on
-    `/transactions/[id]/edit` (an existing transaction's type is fixed).
+    the sidebar dropdown. On create, switching changes the local form type
+    without changing the URL or saving anything, and resets type-specific
+    fields; the date is retained. On edit, Payment/Receipt/Discount/Income
+    can be switched among each other without losing the populated date,
+    narration, amount, or debit/credit ledgers. This edits only the displayed
+    type until Save; the existing debit/credit legs are preserved, and the
+    normal audited transaction update occurs only on Save. Journal is not
+    switchable to or from these simple types.
   - **Every transaction row, anywhere it's shown, must link to
     `/transactions/[id]/edit`** — this is a standing UX requirement, not a
     one-off. Currently wired via `TransactionRow` (Daybook, Dashboard) and
